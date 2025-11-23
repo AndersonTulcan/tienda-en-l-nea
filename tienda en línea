@@ -1,0 +1,102 @@
+//Caso de uso: Catálogo de productos de una tienda en línea
+Nombre de la base de datos: tiendaOnline
+Esta base de datos tendrá tres colecciones principales:
+•	Productos: donde se guarda toda la información de los artículos.
+•	Usuarios:  contiene los datos de los clientes.
+•	Ventas:  almacena las compras realizadas por los usuarios.//
+
+Colección: productos
+{
+  "_id": ObjectId(),
+  "nombre": "Camiseta deportiva",
+  "categoria": "Ropa",
+  "precio": 45000,
+  "stock": 30,
+  "tallas": ["S", "M", "L"],
+  "colores": ["Negro", "Azul"],
+  "marca": "SportLine",
+  "fechaRegistro": ISODate("2025-11-10")
+}
+
+Colección: usuarios
+{
+  "_id": ObjectId(),
+  "nombre": "Juan Torres",
+  "email": "juan@gmail.com",
+  "direccion": "Bogotá",
+  "telefono": "3001234567",
+  "registro": ISODate("2025-11-10")
+}
+
+Colección: ventas
+{
+  "_id": ObjectId(),
+  "idUsuario": ObjectId("..."),
+  "idProducto": ObjectId("..."),
+  "cantidad": 2,
+  "total": 90000,
+  "fecha": ISODate("2025-11-12")
+}
+
+Crear la base de datos: use tiendaOnline
+Insertar documentos de prueba: para crear 100 productos automáticamente escribí lo siguiente en la consola:
+for (let i = 1; i <= 100; i++) {
+  db.productos.insertOne({
+    nombre: "Producto " + i,
+    categoria: i % 2 === 0 ? "Electrónica" : "Ropa",
+    precio: Math.floor(Math.random() * 150000) + 20000,
+    stock: Math.floor(Math.random() * 50) + 1,
+    tallas: ["S", "M", "L"],
+    colores: ["Negro", "Rojo", "Azul"],
+    marca: "Marca" + (i % 5),
+    fechaRegistro: new Date()
+  });
+}
+•	documentos).
+Inserción:
+db.productos.insertOne({
+  nombre: "Camiseta Blanca",
+  categoria: "Ropa",
+  precio: 35000,
+  stock: 20,
+  tallas: ["S", "M"],
+  colores: ["Blanco"],
+  marca: "BasicWear",
+  fechaRegistro: new Date()
+});
+Selección:
+db.productos.find({ categoria: "Ropa" });
+Actualización:
+db.productos.updateOne(
+  { nombre: "Producto 10" },
+  { $set: { stock: 99 } }
+);
+Eliminación de documentos:
+db.productos.deleteOne({ nombre: "Producto 5" });
+•	Consultas con filtros y operadores.
+
+Productos con precio mayor a 100.000:
+db.productos.find({ precio: { $gt: 100000 } });
+Productos con stock entre 10 y 30:
+db.productos.find({ stock: { $gte: 10, $lte: 30 } });
+Filtrar por categoría y marca:
+db.productos.find({ categoria: "Electrónica", marca: "Marca3" });
+•	Consultas de agregación para calcular estadísticas (contar, sumar, promediar, etc.).
+Contar productos por categoría:  Me mostró que había casi la misma cantidad de productos en “Ropa” y “Electrónica”. Esto ayuda a tener equilibrio en el inventario.
+db.productos.aggregate([
+  { $group: { _id: "$categoria", total: { $sum: 1 } } }
+]);
+Calcular precio promedio: Sirvió para ver el precio promedio de todos los productos, lo cual es útil si se quiere ajustar la estrategia de precios.
+db.productos.aggregate([
+  { $group: { _id: null, promedioPrecio: { $avg: "$precio" } } }
+]);
+Sumar el stock total: Ayuda a conocer cuántos productos hay disponibles en total. Esto es importante para planear reabastecimientos.
+db.productos.aggregate([
+  { $group: { _id: null, totalStock: { $sum: "$stock" } } }
+]);
+Mostrar los 5 productos más caros: Permite identificar los artículos premium que podrían destacarse en promociones o vitrinas.
+db.productos.aggregate([
+  { $sort: { precio: -1 } },
+  { $limit: 5 }
+]);
+
